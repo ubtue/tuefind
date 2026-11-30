@@ -9,6 +9,13 @@
 }
 
 /* medium screens (1210px - 1349px) */
+@media (min-width: 1200px) and (max-width: 1400px) {
+    .container .panel.panel-top {
+        min-height: 450px;
+    }
+}
+
+/* medium screens (1210px - 1349px) */
 @media (min-width: 1210px) and (max-width: 1349px) {
     .panel-home { width: 90%; }
     .mobile-hide { display: none; }
