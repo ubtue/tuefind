@@ -770,6 +770,9 @@ a {
 }
 
 .tf-background-body .container .row .panel-top {
-    min-height: 410px !important;
     height: auto !important;
+}
+
+.tf-background-body .container .row .panel-top .panel-content {
+    padding-bottom: 15px !important;
 }
