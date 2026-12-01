@@ -5,6 +5,8 @@ namespace TueFind\MetadataVocabulary;
 use function in_array;
 use function is_string;
 
+// Note: This functionality might be added directly to vufind.org in version 12 or later.
+//       see also: https://github.com/vufind-org/vufind/pull/6072
 class OpenGraph extends \VuFind\MetadataVocabulary\AbstractBase
 {
     public function __construct(protected $configManager, protected $viewHelperManager)
