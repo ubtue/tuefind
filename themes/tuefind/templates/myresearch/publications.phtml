@@ -39,7 +39,7 @@ $this->breadcrumbs()->set($this->translate('User Account'), $this->url('myresear
         </tr>
         <?php foreach ($this->publications as $publication):
           $publicationURL = '';
-          switch ($dspaceVersion) {
+          switch ($this->dspaceVersion) {
             case 6:
               $publicationURL = $this->dspaceServer . '/xmlui/handle/' . $publication['db']->getExternalDocumentId();
               break;
