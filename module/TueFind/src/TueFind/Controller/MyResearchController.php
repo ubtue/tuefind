@@ -245,10 +245,13 @@ class MyResearchController extends \VuFind\Controller\MyResearchController
                     $collection = $client->getCollectionByName($configCollectionName);
 
                     $dspaceMetadata = $metadataVocabularyPluginManager->get('DSpace8')->getMappedData($existingRecord);
-                    $item = $client->addWorkspaceItem($tmpfile, $collection->uuid, $dspaceMetadata);
+                    $item = $client->addWorkspaceItem($tmpfile, $collection->uuid);
+
+                    $updateData = $client->updateWorkspaceItem($item->id, $dspaceMetadata);
+
                     // Store information in database
                     $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->id, $item->sections->upload->files[0]->uuid, $termFileData['termDate']);
-                    $publicationURL = $dspaceServer . '/workspaceitems/' . $item->id . '/view';
+                    $publicationURL = $dspaceServer . 'workspaceitems/' . $item->id . '/view';
                 }
                 $this->flashMessenger()->addMessage(['msg' => $this->translate('publication_successfully_created') . ": <a href='" . $publicationURL . "' target='_blank'>" . $this->translate('click_here_to_go_to_file') . '</a>', 'html' => true], 'success');
                 $showForm = false;

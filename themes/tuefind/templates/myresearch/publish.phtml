@@ -3,8 +3,11 @@
 <?=$this->flashmessages()?>
 
 <?php if ($this->showForm):?>
-  <p>
-    <form method="post" enctype="multipart/form-data">
+  <p class="publication-upload-form-container">
+    <div class="upload-loading-overlay text-center py-3 d-none">
+      <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="publication-upload-form">
       <!-- DC.creator -->
       <div class="form-group">
         <label><?=$this->transEsc('Author')?></label>
@@ -38,3 +41,15 @@
     <p><i><?=$this->translate('SA_register_link_cross_reference', ['%%link_start%%' => '<a href="' . $this->escapeHtmlAttr($url) . '">', '%%link_end%%' => '</a>'])?></i></p>
   <?php endif;?>
 <?php endif;?>
+
+<?php
+$jsSnippet = <<<EOD
+$(function () {
+  $(document).on('submit', '.publication-upload-form', function (e) {
+    $('.upload-loading-overlay').removeClass('d-none');
+    $('.publication-upload-form').addClass('d-none');
+  });
+});
+EOD;
+?>
+<?=$this->assetManager()->outputInlineScriptString($jsSnippet)?>

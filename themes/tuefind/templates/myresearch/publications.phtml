@@ -38,7 +38,7 @@ $this->breadcrumbs()->set($this->translate('User Account'), $this->url('myresear
           <th><?=$this->transEsc('publication_terms')?></th>
         </tr>
         <?php foreach ($this->publications as $publication):
-          $publicationURL = ($dspaceVersion == 6) ? $this->dspaceServer . '/xmlui/handle/' . $publication['db']->getExternalDocumentId() : $this->dspaceServer . '/items/' . $publication['db']->getExternalDocumentGuid();?>
+          $publicationURL = $this->dspaceServer . 'workspaceitems/' . $publication['db']->getExternalDocumentId() . '/view/'; ?>
           <tr>
             <td><?=$publication['db']->getExternalDocumentGuid()?></td>
             <td><a href="<?=$this->recordLinker()->getUrl($publication['db']->getControlNumber())?>"><?=$publication['record']->getTitle();?></a></td>
