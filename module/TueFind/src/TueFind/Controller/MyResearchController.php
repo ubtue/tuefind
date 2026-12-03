@@ -210,48 +210,47 @@ class MyResearchController extends \VuFind\Controller\MyResearchController
 
                 $dbPublicationService = $this->getDbService(\TueFind\Db\Service\PublicationServiceInterface::class);
                 $metadataVocabularyPluginManager = $this->serviceLocator->get(\VuFind\MetadataVocabulary\PluginManager::class);
-                
-                if ($dspaceVersion == 6) {
-                    $dspace = $this->serviceLocator->get(\TueFind\Service\DSpace6::class);
-                    $dspace->login();
-                    $collectionName = $config->Publication->collection_name;
-                    $collection = $dspace->getCollectionByName($collectionName);
-                    $dspaceMetadata = $metadataVocabularyPluginManager->get('DSpace6')->getMappedData($existingRecord);
-                    $item = $dspace->addItem($collection->uuid, $dspaceMetadata);
-                    $bitstream = $dspace->addBitstream($item->uuid, basename($tmpfile), $tmpfile);
-                    // Store information in database
-                    $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->handle, $item->uuid, $termFileData['termDate']);
-                    $publicationURL = $dspaceServer . '/xmlui/handle/' . $item->handle;
-                } elseif ($dspaceVersion == 7) {
-                    $dspace = $this->serviceLocator->get(\TueFind\Service\DSpace7::class);
-                    $dspace->login();
-                    $configCollectionName = $config->Publication->collection_name;
-                    $configCollectionName = 'UOJ 12'; //test collection name from DEMO
-                    $collection = $dspace->getCollectionByName($configCollectionName);
-                    $dspaceMetadata = $metadataVocabularyPluginManager->get('DSpace7')->getMappedData($existingRecord);
-                    $item = $dspace->addWorkspaceItem($tmpfile, $collection->uuid);
-                    //$workflowItem = $dspace->addWorkflowItem($item->id); // not work
-                    $updateData = $dspace->updateWorkspaceItem($item->id, $dspaceMetadata);
-                    // Store information in database
-                    $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->id, $item->sections->upload->files[0]->uuid, $termFileData['termDate']);
-                    $publicationURL = $dspaceServer . '/workspaceitems/' . $item->id . '/view';
-                } elseif ($dspaceVersion == 8) {
-                    $client = $this->serviceLocator->get(\TueFind\Service\DSpace8::class);
-                    $client->login();
-                    
-                    $configCollectionName = $config->Publication->collection_name;
-                    $collection = $client->getCollectionByName($configCollectionName);
-
-                    $dspaceMetadata = $metadataVocabularyPluginManager->get('DSpace8')->getMappedData($existingRecord);
-                    $item = $client->addWorkspaceItem($tmpfile, $collection->uuid);
-
-                    $updateData = $client->updateWorkspaceItem($item->id, $dspaceMetadata);
-
-                    // Store information in database
-                    $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->id, $item->sections->upload->files[0]->uuid, $termFileData['termDate']);
-                    $publicationURL = $dspaceServer . 'workspaceitems/' . $item->id . '/view';
-                } else {
-                    throw new \Exception('Unsupported DSpace version: ' . $dspaceVersion);
+                switch ($dspaceVersion) {
+                    case 6:
+                        $dspace = $this->serviceLocator->get(\TueFind\Service\DSpace6::class);
+                        $dspace->login();
+                        $collectionName = $config->Publication->collection_name;
+                        $collection = $dspace->getCollectionByName($collectionName);
+                        $dspaceMetadata = $metadataVocabularyPluginManager->get('DSpace6')->getMappedData($existingRecord);
+                        $item = $dspace->addItem($collection->uuid, $dspaceMetadata);
+                        $bitstream = $dspace->addBitstream($item->uuid, basename($tmpfile), $tmpfile);
+                        // Store information in database
+                        $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->handle, $item->uuid, $termFileData['termDate']);
+                        $publicationURL = $dspaceServer . '/xmlui/handle/' . urlencode($item->handle);
+                        break;
+                    case 7:
+                        $dspace = $this->serviceLocator->get(\TueFind\Service\DSpace7::class);
+                        $dspace->login();
+                        $configCollectionName = $config->Publication->collection_name;
+                        $configCollectionName = 'UOJ 12'; //test collection name from DEMO
+                        $collection = $dspace->getCollectionByName($configCollectionName);
+                        $dspaceMetadata = $metadataVocabularyPluginManager->get('DSpace7')->getMappedData($existingRecord);
+                        $item = $dspace->addWorkspaceItem($tmpfile, $collection->uuid);
+                        //$workflowItem = $dspace->addWorkflowItem($item->id); // not work
+                        $updateData = $dspace->updateWorkspaceItem($item->id, $dspaceMetadata);
+                        // Store information in database
+                        $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->id, $item->sections->upload->files[0]->uuid, $termFileData['termDate']);
+                        $publicationURL = $dspaceServer . '/workspaceitems/' . urlencode($item->id) . '/view';
+                        break;
+                    case 8:
+                        $client = $this->serviceLocator->get(\TueFind\Service\DSpace8::class);
+                        $client->login();
+                        $configCollectionName = $config->Publication->collection_name;
+                        $collection = $client->getCollectionByName($configCollectionName);
+                        $dspaceMetadata = $metadataVocabularyPluginManager->get('DSpace8')->getMappedData($existingRecord);
+                        $item = $client->addWorkspaceItem($tmpfile, $collection->uuid);
+                        $updateData = $client->updateWorkspaceItem($item->id, $dspaceMetadata);
+                        // Store information in database
+                        $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->id, $item->sections->upload->files[0]->uuid, $termFileData['termDate']);
+                        $publicationURL = $dspaceServer . 'workspaceitems/' . urlencode($item->id) . '/view';
+                        break;
+                    default:
+                        throw new \Exception('Unsupported DSpace version: ' . $dspaceVersion);
                 }
 
                 $this->flashMessenger()->addMessage(['msg' => $this->translate('publication_successfully_created') . ": <a href='" . $publicationURL . "' target='_blank'>" . $this->translate('click_here_to_go_to_file') . '</a>', 'html' => true], 'success');

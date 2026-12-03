@@ -41,13 +41,16 @@ $this->breadcrumbs()->set($this->translate('User Account'), $this->url('myresear
           $publicationURL = '';
           switch ($this->dspaceVersion) {
             case 6:
-              $publicationURL = $this->dspaceServer . '/xmlui/handle/' . $publication['db']->getExternalDocumentId();
+              $publicationURL = $this->dspaceServer . '/xmlui/handle/' . urlencode($publication['db']->getExternalDocumentId());
               break;
             case 7:
-              $publicationURL = $this->dspaceServer . '/items/' . $publication['db']->getExternalDocumentGuid();
+              $publicationURL = $this->dspaceServer . '/items/' . urlencode($publication['db']->getExternalDocumentGuid());
               break;
             case 8:
               $publicationURL = $this->dspaceServer . 'workspaceitems/' . urlencode($publication['db']->getExternalDocumentId()) . '/view/';
+              break;
+            default:
+              throw new \Exception('Unsupported DSpace version: ' . $this->dspaceVersion);
           }
         ?>
           <tr>
