@@ -25,22 +25,22 @@ class DSpace8 {
 
     const ENDPOINT_COMMUNITIES = '/core/communities';
     const ENDPOINT_COLLECTIONS = '/core/collections';
-    const ENDPOINT_ITEMS = '/core/items';
-    const ENDPOINT_BUNDLES = '/core/bundles';
-    const ENDPOINT_BITSTREAMS = '/core/bitstreams';
 
-    const HEADER_ACCEPT = 'Accept';
-    const HEADER_AUTHORIZATION = 'Authorization';
-    const HEADER_CONTENT_TYPE = 'Content-Type';
+    const ENDPOINT_WORKSPACE_ITEM = '/submission/workspaceitems';
+
     const HEADER_XSRF_REQUEST = 'X-XSRF-TOKEN';
     const HEADER_XSRF_RESPONSE = 'DSPACE-XSRF-TOKEN';
 
-    const METHOD_DELETE = 'DELETE';
+    const HEADER_ACCEPT = 'Accept';
+    const HEADER_AUTHORIZATION = 'Authorization';
+    const HEADER_CONTENT_DISPOSITION = 'Content-Disposition';
+    const HEADER_CONTENT_LENGTH = 'Content-Length';
+    const HEADER_CONTENT_TRANSFER_ENCODING = 'Content-Transfer-encoding';
+    const HEADER_CONTENT_TYPE = 'Content-Type';
+
     const METHOD_GET = 'GET';
-    const METHOD_HEAD = 'HEAD';
     const METHOD_PATCH = 'PATCH';
     const METHOD_POST = 'POST';
-    const METHOD_PUT = 'PUT';
 
     // DSpace 7+ limits the maximum page size (default: 100), so we have to paginate.
     const PAGE_SIZE = 100;
@@ -185,75 +185,9 @@ class DSpace8 {
     }
 
     /**
-     * Get (or create) the bundle with the given name (e.g. ORIGINAL) of an item.
-     */
-    protected function getOrCreateBundle(string $itemId, string $bundleName='ORIGINAL')
-    {
-        $bundles = $this->getAllPages(self::ENDPOINT_ITEMS . '/' . urlencode($itemId) . '/bundles', 'bundles');
-        foreach ($bundles as $bundle) {
-            if ($bundle->name == $bundleName) {
-                return $bundle;
-            }
-        }
-
-        $postData = json_encode(['name' => $bundleName]);
-        return $this->call(self::ENDPOINT_ITEMS . '/' . urlencode($itemId) . '/bundles',
-                           self::METHOD_POST,
-                           [self::HEADER_CONTENT_TYPE => 'application/json'],
-                           $postData);
-    }
-
-    /**
-     * Upload a file to the ORIGINAL bundle of an item.
-     */
-    public function addBitstream(string $itemId, string $name, string $path)
-    {
-        $bundle = $this->getOrCreateBundle($itemId, 'ORIGINAL');
-
-        $mimeType = mime_content_type($path) ?: 'application/pdf';
-        $data = [
-            'file' => new \CURLFile($path, $mimeType, $name),
-            'properties' => json_encode(['name' => $name]),
-        ];
-
-        // Content-Type (multipart + boundary) is set automatically by curl for array data
-        return $this->call(self::ENDPOINT_BUNDLES . '/' . urlencode($bundle->uuid) . '/bitstreams',
-                           self::METHOD_POST, [], $data);
-    }
-
-    /**
-     * Create an item in a collection.
-     *
-     * Metadata may be given in the new format
-     *   'metadata' => ['dc.title' => [['value' => 'Foo', 'language' => 'de']]]
-     * or in the old DSpace 6 format, which is converted automatically:
-     *   'metadata' => [['key' => 'dc.title', 'value' => 'Foo', 'language' => 'de']]
-     *
-     * Example Item: https://github.com/DSpace/RestContract/blob/main/items.md
-     */
-    public function addItem(string $collectionId, array $item)
-    {
-        if (isset($item['metadata']) && array_is_list($item['metadata'])) {
-            $converted = [];
-            foreach ($item['metadata'] as $entry) {
-                $converted[$entry['key']][] = ['value' => $entry['value'],
-                                               'language' => $entry['language'] ?? null];
-            }
-            $item['metadata'] = $converted;
-        }
-
-        $item += ['inArchive' => true, 'discoverable' => true, 'withdrawn' => false, 'type' => 'item'];
-        $postData = json_encode($item);
-        $headers = [self::HEADER_CONTENT_TYPE => 'application/json'];
-
-        return $this->call(self::ENDPOINT_ITEMS . '?owningCollection=' . urlencode($collectionId),
-                           self::METHOD_POST, $headers, $postData);
-    }
-
-    /**
      * @return array of collection objects
      */
-    public function getCollections(string $communityId=null)
+    protected function getCollections(string $communityId=null)
     {
         if (isset($communityId))
             return $this->getAllPages(self::ENDPOINT_COMMUNITIES . '/' . urlencode($communityId) . '/collections', 'collections');
@@ -278,28 +212,6 @@ class DSpace8 {
             throw new \Exception('Collection not found: ' . $name);
 
         return $result;
-    }
-
-    /**
-     * Get an item and its properties.
-     * Metadata is always included in DSpace 7+.
-     *
-     * @param string $id     The item UUID
-     * @param string $embed  Optional, embed linked resources, e.g. "bundles" or "bundles/bitstreams"
-     * @return \stdClass
-     */
-    public function getItem(string $id, string $embed=null)
-    {
-        $url = self::ENDPOINT_ITEMS . '/' . urlencode($id);
-        if ($embed != null) {
-            $url .= '?embed=' . urlencode($embed);
-        }
-        return $this->call($url, self::METHOD_GET);
-    }
-
-    public function getStatus()
-    {
-        return $this->call(self::ENDPOINT_AUTHN_STATUS, self::METHOD_GET);
     }
 
     /**
@@ -341,6 +253,155 @@ class DSpace8 {
     protected function getCookiePath(): string
     {
         return sys_get_temp_dir() . '/DSpaceCookies_' . md5($this->baseUrl . $this->username);
+    }
+
+    public function addWorkspaceItem(string $documentUrl, string $collectionId)
+    {
+        $endpointUrl = self::ENDPOINT_WORKSPACE_ITEM;
+
+        // POST the whole file
+        $fileHandle = fopen($documentUrl, "rb");
+        $fileContents = stream_get_contents($fileHandle);
+        fclose($fileHandle);
+
+        $requestData = '';
+        $boundary = '---------------------------6549703717952841723022740979';
+
+        $requestData = '--' . $boundary . "\r\n";
+        $requestData .= self::HEADER_CONTENT_DISPOSITION . ': form-data; name="owningCollection"' . "\r\n\r\n";
+        $requestData .= $collectionId . "\r\n";
+
+        $requestData .= '--' . $boundary . "\r\n";
+        $requestData .= self::HEADER_CONTENT_DISPOSITION . ': form-data; name="file"; filename="' . basename($documentUrl) . '"' . "\r\n";
+        $requestData .= self::HEADER_CONTENT_TYPE . ': application/pdf' . "\r\n\r\n";
+        $requestData .= self::HEADER_CONTENT_TRANSFER_ENCODING . ': binary' . "\r\n\r\n";
+        $requestData .= $fileContents . "\r\n\r\n";
+        $requestData .= '--' . $boundary . '--' . "\r\n";
+
+        $headers = [self::HEADER_CONTENT_TYPE => 'multipart/form-data; boundary=' . $boundary,
+                    self::HEADER_CONTENT_LENGTH => strlen($requestData),
+                    self::HEADER_AUTHORIZATION => 'Bearer ' . $this->bearerToken,
+        ];
+
+        $result = $this->call($endpointUrl, self::METHOD_POST, $headers, $requestData);
+        return $result->_embedded->workspaceitems[0];
+    }
+
+    /**
+     * Update metadata for an existing workspace item in DSpace 8.
+     *
+     * @param string $id            The DSpace ID of the existing workspace item
+     * @param array  $metadata      The metadata, as produced by TueFind\MetadataVocabulary\DSpace
+     * @param string $targetSection Target form section name (e.g. 'publicationStep' or 'traditionalpageone')
+     * @param bool   $grantLicense  Whether to grant the deposit license (/sections/license/granted)
+     */
+    public function updateWorkspaceItem(
+        string $id,
+        array $metadata,
+        string $targetSection = 'publicationStep',
+        bool $grantLicense = false
+    ) {
+        $requestData = [];
+
+        foreach ($metadata as $metaKey => $metaValue) {
+            if ($metaValue === null || $metaValue === '' || $metaValue === []) {
+                continue;
+            }
+
+            // Normalize section prefix if metadata vocabulary still outputs traditionalpageone
+            $normalizedKey = preg_replace(
+                '#^/sections/[^/]+/#',
+                '/sections/' . $targetSection . '/',
+                (string) $metaKey
+            );
+
+            // Extract plain field name (e.g. 'dc.contributor.author') for switch matching
+            $fieldName = basename($normalizedKey);
+
+            if ($fieldName === 'dc.language.iso') {
+                $dsValueArray = [];
+                $languages = is_array($metaValue) ? $metaValue : explode(',', (string) $metaValue);
+
+                foreach ($languages as $lang) {
+                    $lang = trim((string) $lang);
+                    if ($lang !== '') {
+                        $dsValueArray[] = [
+                            'value' => $lang,
+                            'language' => null,
+                        ];
+                    }
+                }
+
+                if ($dsValueArray !== []) {
+                    $requestData[] = [
+                        'op' => 'add',
+                        'path' => $normalizedKey,
+                        'value' => $dsValueArray,
+                    ];
+                }
+                continue;
+            }
+
+            $rawValues = is_array($metaValue) ? $metaValue : [$metaValue];
+            $dsValueArray = [];
+
+            foreach ($rawValues as $singleValue) {
+                $singleValue = trim((string) $singleValue);
+                if ($singleValue === '') {
+                    continue;
+                }
+
+                $valueObj = [
+                    'value' => $singleValue,
+                    'display' => $singleValue,
+                    'language' => null,
+                ];
+
+                if ($fieldName === 'dc.contributor.author') {
+                    $parts = explode(';', $singleValue, 2);
+                    $authorName = trim($parts[0]);
+                    $valueObj['value'] = $authorName;
+                    $valueObj['display'] = $authorName;
+                    $valueObj['confidence'] = 600;
+
+                    if (!empty($parts[1])) {
+                        $valueObj['authority'] = trim($parts[1]);
+                    }
+                }
+
+                $dsValueArray[] = $valueObj;
+            }
+
+            if ($dsValueArray !== []) {
+                $requestData[] = [
+                    'op' => 'add',
+                    'path' => $normalizedKey,
+                    'value' => $dsValueArray,
+                ];
+            }
+        }
+
+        if ($grantLicense) {
+            $requestData[] = [
+                'op' => 'add',
+                'path' => '/sections/license/granted',
+                'value' => true,
+            ];
+        }
+
+        $requestDataJson = json_encode($requestData, JSON_THROW_ON_ERROR);
+
+        $headers = [
+            self::HEADER_CONTENT_TYPE => 'application/json',
+            self::HEADER_AUTHORIZATION => 'Bearer ' . $this->bearerToken,
+        ];
+
+        return $this->call(
+            self::ENDPOINT_WORKSPACE_ITEM . '/' . urlencode($id),
+            self::METHOD_PATCH,
+            $headers,
+            $requestDataJson
+        );
     }
 
 }
