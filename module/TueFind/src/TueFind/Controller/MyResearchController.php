@@ -210,7 +210,7 @@ class MyResearchController extends \VuFind\Controller\MyResearchController
 
                 $dbPublicationService = $this->getDbService(\TueFind\Db\Service\PublicationServiceInterface::class);
                 $metadataVocabularyPluginManager = $this->serviceLocator->get(\VuFind\MetadataVocabulary\PluginManager::class);
-                /*
+                
                 if ($dspaceVersion == 6) {
                     $dspace = $this->serviceLocator->get(\TueFind\Service\DSpace6::class);
                     $dspace->login();
@@ -222,7 +222,7 @@ class MyResearchController extends \VuFind\Controller\MyResearchController
                     // Store information in database
                     $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->handle, $item->uuid, $termFileData['termDate']);
                     $publicationURL = $dspaceServer . '/xmlui/handle/' . $item->handle;
-                } else {
+                } elseif ($dspaceVersion == 7) {
                     $dspace = $this->serviceLocator->get(\TueFind\Service\DSpace7::class);
                     $dspace->login();
                     $configCollectionName = $config->Publication->collection_name;
@@ -235,9 +235,7 @@ class MyResearchController extends \VuFind\Controller\MyResearchController
                     // Store information in database
                     $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->id, $item->sections->upload->files[0]->uuid, $termFileData['termDate']);
                     $publicationURL = $dspaceServer . '/workspaceitems/' . $item->id . '/view';
-                }
-                */
-                if($dspaceVersion == 8) {
+                } elseif ($dspaceVersion == 8) {
                     $client = $this->serviceLocator->get(\TueFind\Service\DSpace8::class);
                     $client->login();
                     
@@ -252,7 +250,10 @@ class MyResearchController extends \VuFind\Controller\MyResearchController
                     // Store information in database
                     $dbPublication = $dbPublicationService->createPublication($user, $existingRecordId, $item->id, $item->sections->upload->files[0]->uuid, $termFileData['termDate']);
                     $publicationURL = $dspaceServer . 'workspaceitems/' . $item->id . '/view';
+                } else {
+                    throw new \Exception('Unsupported DSpace version: ' . $dspaceVersion);
                 }
+
                 $this->flashMessenger()->addMessage(['msg' => $this->translate('publication_successfully_created') . ": <a href='" . $publicationURL . "' target='_blank'>" . $this->translate('click_here_to_go_to_file') . '</a>', 'html' => true], 'success');
                 $showForm = false;
             }

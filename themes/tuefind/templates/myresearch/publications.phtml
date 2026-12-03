@@ -38,13 +38,24 @@ $this->breadcrumbs()->set($this->translate('User Account'), $this->url('myresear
           <th><?=$this->transEsc('publication_terms')?></th>
         </tr>
         <?php foreach ($this->publications as $publication):
-          $publicationURL = $this->dspaceServer . 'workspaceitems/' . $publication['db']->getExternalDocumentId() . '/view/'; ?>
+          $publicationURL = '';
+          switch ($dspaceVersion) {
+            case 6:
+              $publicationURL = $this->dspaceServer . '/xmlui/handle/' . $publication['db']->getExternalDocumentId();
+              break;
+            case 7:
+              $publicationURL = $this->dspaceServer . '/items/' . $publication['db']->getExternalDocumentGuid();
+              break;
+            case 8:
+              $publicationURL = $this->dspaceServer . 'workspaceitems/' . urlencode($publication['db']->getExternalDocumentId()) . '/view/';
+          }
+        ?>
           <tr>
             <td><?=$publication['db']->getExternalDocumentGuid()?></td>
             <td><a href="<?=$this->recordLinker()->getUrl($publication['db']->getControlNumber())?>"><?=$publication['record']->getTitle();?></a></td>
             <td><a href="<?=$publicationURL;?>" target="_blank"><i class="fa fa-external-link"></i> <?=$this->transEsc('publication_file_button')?></a></td>
             <td><?=$publication['db']->getPublicationDateTime()->format($this->config()->dateTimeFormat())?></td>
-            <td><a href="/publication_terms/terms_<?=$publication['db']->getTermsDate()->format('Ymd')?>.pdf" target="_blank"><?=$publication['db']->getTermsDate()->format('d.m.Y')?></a></td>
+            <td><a href="/publication_terms/terms_<?=urlencode($publication['db']->getTermsDate()->format('Ymd'))?>.pdf" target="_blank"><?=$publication['db']->getTermsDate()->format('d.m.Y')?></a></td>
           </tr>
         <?php endforeach; ?>
       </table>
