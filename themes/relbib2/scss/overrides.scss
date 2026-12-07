@@ -780,3 +780,9 @@ a {
 .tf-background-body .container .row .panel-top .panel-content.tfpb {
     padding-bottom: 40px !important;
 }
+
+.panel-content .btn-inverse {
+  &::after {
+    content: none;
+  }
+}
