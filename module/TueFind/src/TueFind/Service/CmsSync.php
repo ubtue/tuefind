@@ -438,7 +438,7 @@ class CmsSync
         return isset($this->config->sync_enabled) && $this->config->sync_enabled == 1;
     }
 
-    public function getBranch(): string
+    public function getBranch(): string|null
     {
         return $this->config->repository_branch;
     }
@@ -468,7 +468,7 @@ class CmsSync
         return $this->getPagesPath() . DIRECTORY_SEPARATOR . $page->getPageSystemId() . '.json';
     }
 
-    protected function getSshKeyPath(): string
+    protected function getSshKeyPath(): string|null
     {
         return $this->config->ssh_key_path;
     }

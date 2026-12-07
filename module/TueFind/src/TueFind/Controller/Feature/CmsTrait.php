@@ -18,11 +18,20 @@ trait CmsTrait
         $subsystem = $this->getDbService(\TueFind\Db\Service\SubsystemsServiceInterface::class)->getByName(\IxTheo\Utility::getUserTypeFromUsedEnvironment());
         $cmsPages = $subsystem->getCmsPages();
         $cmsSync = $this->serviceLocator->get(\TueFind\Service\CmsSync::class);
-        $currentBranch = $cmsSync->getBranch();
+
+        if (!$cmsSync->isEnabled()) {
+            $cmsSync = null;
+            $currentBranch = null;
+            $gitStatus = null;
+        } else {
+            $currentBranch = $cmsSync->getBranch();
+            $gitStatus = $cmsSync->getStatus();
+        }
 
         $allCMS = ['cmsPages' => $cmsPages,
-                  'cmsSync' => $cmsSync,
+                  'cmsSync' => $cmsSync ?? null,
                   'currentBranch' => $currentBranch ?? null,
+                  'gitStatus' => $gitStatus ?? null,
                   'user' => $this->getUser(),
         ];
 
