@@ -23,7 +23,9 @@ class HandlerMap extends \VuFindSearch\Backend\Solr\HandlerMap
         $final = $params->getArrayCopy();
 
         // Enforce multiLanguageQueryParser (added in VuFind 11.1, else the default defType from Backend would be overridden by the QueryParser)
-        $final['defType'] = ['multiLanguageQueryParser'];
+        if (!empty($final['defType']) && in_array($final['defType'][0], ['dismax', 'edismax'])) {
+            $final['defType'] = ['multiLanguageQueryParser'];
+        }
 
         // Disable our custom multiLanguageQueryParser plugin (potentially on several occasions)
         if (isset($final['defType']) && in_array('multiLanguageQueryParser', $final['defType'])) {
