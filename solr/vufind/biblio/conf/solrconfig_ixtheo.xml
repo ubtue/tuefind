@@ -341,7 +341,7 @@
 
   <!-- requestHandler plugins... incoming queries will be dispatched to the
      correct handler based on the path or the qt (query type) param.
-     Names starting with a '/' are accessed with the a path equal to the
+     Names starting with a '/' are accessed with a path equal to the
      registered name.  Names without a leading '/' are accessed with:
       http://host/app/select?qt=name
      If no qt is defined, the requestHandler that declares default="true"
@@ -353,8 +353,6 @@
         <str name="update.chain">conditional_insert_field</str>
      </lst>
   </requestHandler>
-
-
 
   <requestHandler name="standard" class="solr.SearchHandler" default="true">
     <!-- default values for query parameters -->
@@ -407,13 +405,20 @@
            https://opensourceconnections.com/blog/2018/02/20/edismax-and-multiterm-synonyms-oddities/
            https://lucene.472066.n3.nabble.com/Problem-with-eDisMax-and-multi-word-synonyms-td4471917.html
       -->
-      <str name="sow">true</str>
+      <!-- TueFind: Revert VuFind 8 Workaround and set this to false to prevent problems, see issue #2171 for details -->
+      <str name="sow">false</str>
+    </lst>
+    <lst name="appends">
+      <str name="fl">[multiLanguageDocTransformer]</str>
+    </lst>
+    <lst name="invariants">
+        <str name="qt">edismax</str>
+        <str name="defType">multiLanguageQueryParser</str>
     </lst>
     <arr name="last-components">
       <str>spellcheck</str>
     </arr>
   </requestHandler>
-
 
   <!-- the following two handlers will be used for eligible dismax searches defined
      in searchspecs.yaml. The edismax handler will be used most of the time, unless
@@ -504,6 +509,7 @@
 
   <requestHandler name="/browse" class="org.vufind.solr.handler.BrowseRequestHandler">
     <!-- These definitions should match the field names used in the authority index. -->
+    <!-- The parameters should match the ones given to build_browse in index-alphabetic-browse.sh -->
     <str name="preferredHeadingField">heading</str>
     <str name="useInsteadHeadingField">use_for</str>
     <str name="seeAlsoHeadingField">see_also</str>
@@ -524,8 +530,8 @@
 
     <lst name="title">
       <str name="DBpath">${solr.solr.home:./solr}/alphabetical_browse/%filter%/title_browse.db</str>
-      <str name="field">title_fullStr</str>
       <str name="normalizer">org.vufind.util.TitleNormalizer</str>
+      <str name="field">title_fullStr</str>
     </lst>
 
     <lst name="lcc">
