@@ -411,6 +411,10 @@
     <lst name="appends">
       <str name="fl">[multiLanguageDocTransformer]</str>
     </lst>
+    <lst name="invariants">
+        <str name="qt">edismax</str>
+        <str name="defType">multiLanguageQueryParser</str>
+    </lst>
     <arr name="last-components">
       <str>spellcheck</str>
     </arr>

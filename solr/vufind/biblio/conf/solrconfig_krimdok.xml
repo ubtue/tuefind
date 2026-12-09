@@ -384,9 +384,6 @@
       <!-- TueFind: Revert VuFind 8 Workaround and set this to false to prevent problems, see issue #2171 for details -->
       <str name="sow">false</str>
     </lst>
-    <lst name="appends">
-      <str name="fl">[multiLanguageDocTransformer]</str>
-    </lst>
     <arr name="last-components">
       <str>spellcheck</str>
     </arr>
