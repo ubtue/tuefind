@@ -218,7 +218,7 @@
                               ]
                             );?>
                         </form>
-                        
+
                         <?=$this->assetManager()->outputInlineScriptString('TueFind.MoveCursorToEnd();')?>
 
                         <?php //optional extension template, e.g. for RelBib ?>
@@ -231,6 +231,10 @@
         </div><!-- close panel-home -->
         <?php //optional extension template, e.g. for IxTheo2-carousel ?>
         <?=$this->render('search/searchbox/section-home-extensions');?>
+
+        <?php // TueFind: Add infobox (<br> below as quick & dirty workaround to avoid white gap behind infobox) ?>
+        <?=$this->render('search/searchbox/infobox.phtml')?>
+        <br>
     </section>
 </div>
 <!-- End section searchbar -->
