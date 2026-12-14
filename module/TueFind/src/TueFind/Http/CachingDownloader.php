@@ -32,6 +32,7 @@ class CachingDownloader extends \VuFind\Http\CachingDownloader
         try {
             // TueFind: pass "params" as "headers", else User-Agent will have no effect,
             // temporary workaround, see #3961
+            // This will be changed in VuFind 12.0, see https://github.com/vufind-org/vufind/pull/5824
             $response = $this->guzzleService->get($url, [], null, $params);
         } catch (\Exception $e) {
             throw new HttpDownloadException(
