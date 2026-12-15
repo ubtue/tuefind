@@ -51,7 +51,11 @@ $this->breadcrumbs()->set($this->translate('Admins'), $this->url('myresearch-hom
             <a class="content-edit-button" href="<?=$this->url('content-page', ['page' => $page->getPageSystemId()])?>" title="<?=$this->transEsc('Show')?>"><?=$this->icon('link')?></a>&nbsp;
             <a class="content-edit-button" href="<?=$this->url('adminfrontend-updatecmspage', ['cms_page_id' => $page->getId()])?>" title="<?=$this->transEsc('Edit')?>"><?=$this->icon('edit')?></a>&nbsp;
             <?php if ($isAdmin): ?>
-              <a class="content-edit-button" href="<?=$this->url('adminfrontend-deletecmspage', ['cms_page_id' => $page->getId()])?>" title="<?=$this->transEsc('Delete')?>"><?=$this->icon('trash')?></a>
+              <a class="content-edit-button js-confirm-delete"
+                data-confirm="Delete this page?" 
+                href="<?=$this->url('adminfrontend-deletecmspage', ['cms_page_id' => $page->getId()])?>" 
+                title="<?=$this->transEsc('Delete')?>"><?=$this->icon('trash')?>
+              </a>
             <?php endif; ?>
           </td>
         </tr>
@@ -96,3 +100,19 @@ $this->breadcrumbs()->set($this->translate('Admins'), $this->url('myresearch-hom
 <?php $this->assetManager()->appendScriptLink('cms.js'); ?>
 <?=$this->assetManager()->outputInlineScriptString('CMS.Editor.Init();') ?>
 <?=$this->assetManager()->outputInlineScriptString('CMS.Git.Init();') ?>
+
+<?php
+$jsSnippet = <<<EOD
+      document.addEventListener('click', (e) => {
+      const link = e.target.closest('.js-confirm-delete');
+      if (!link) return;
+
+      const message = link.dataset.confirm || 'Are you sure?';
+      if (!window.confirm(message)) {
+        e.preventDefault();
+      }
+    });
+    EOD;
+?>
+<?=$this->assetManager()->outputInlineScriptString($jsSnippet)?>
+
