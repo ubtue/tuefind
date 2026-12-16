@@ -7,6 +7,14 @@
 ?>
 <div class="container">
   <div class="alert alert-warning" data-nosnippet style="margin-top: 14px; margin-bottom: 14px;">
-    The availability of our services has been restricted recently due to increased security policies after a cyber attack onto our university network. Our FID-related systems have <b>not</b> been breached. Your data is still safe. Access to certain services and/or functionalities is still restricted due to increased security measures within our network infrastructure, which we are still working on under pressure. Additional information will be available shortly.
+    <?php /* Translate here directly, since this template will be rendered inline (separate files with suffix will not work, also we don't to permanently add a translation key) */?>
+    <?php $lang = $this->layout()->userLang; ?>
+    <?php if ($lang == 'de'): ?>
+      Der Zugriff auf unsere Services ist kürzlich eingeschränkt worden. Grund dafür sind verstärkte Sicherheitsmaßnahmen der Universität Tübingen nach einem Cyberangriff auf die Universität. Die Systeme der Fachinformationsdienste und der Universitätsbibliothek wurden nicht gehackt. Ihre Daten sind sicher. Der Zugriff auf bestimmte Services / Funktionen ist aktuell aufgrund der Sicherheitsmaßnahmen im Universitätsnetzwerk noch eingeschränkt. Wir arbeiten intensiv daran, sie möglichst schnell wieder zugänglich zu machen. Weitere Informationen folgen.
+    <?php elseif ($lang == 'fr'): ?>
+      Chers utilisateurs, l’accès à nos services est restreint depuis quelque temps suite à des cyber-attaques récentes qui ont mené à un renforcement de la politique de sécurité digitale de l’université. Nos systèmes liés à la bibliothèque universitaire n'ont pas été compromis. Vos données sont sûres. L'accès à certains services et/ou fonctions est toujours restreint à cause de mesures de sécurité accrues dans l'infrastructure du réseau de l’université; nous travaillons présentement pour terminer leur déploiement dans les plus brefs délais. Nous espérons fournir bientôt plus d'information à ce sujet. Nous vous remercions de votre compréhension.
+    <?php else: ?>
+      Access to our services has been restricted recently due to increased security policies of Tubingen university after a cyberattack on the university network. Our FID-related systems have not been breached. Your data is safe. Access to certain services and/or functionalities is still restricted due to increased security measures within the university network infrastructure. We are doing our best to resolve this as soon as possible. Further information will be available shortly.
+    <?php endif;?>
   </div>
 </div>
