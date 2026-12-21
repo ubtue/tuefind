@@ -152,20 +152,39 @@ class SolrMarc extends SolrDefault
         return $collectionsHierarchy;
     }
 
-    public function getVDNumber(): string
+    public function getVDNumbers(): string
     {
         $_024_fields = $this->getMarcReader()->getFields('024');
         if (!$_024_fields) {
             return '';
         }
+        $vd_numbers = [];
         foreach ($_024_fields as $_024_field) {
             $subfields = $this->getSubfieldArray($_024_field, ['a', '2'], false);
             if ($subfields && count($subfields) == 2) {
                 if (preg_match('/vd1[678]/i', $subfields[1])) {
-                    return $subfields[0];
+                    array_push($vd_numbers, $subfields[0]);
                 }
             }
         }
-        return '';
+        return implode('; ', $vd_numbers);
+    }
+
+    public function getInvalidVDNumbers(): string
+    {
+        $_024_fields = $this->getMarcReader()->getFields('024');
+        if (!$_024_fields) {
+            return '';
+        }
+        $invalid_vd_numbers = [];
+        foreach ($_024_fields as $_024_field) {
+            $subfields = $this->getSubfieldArray($_024_field, ['z', '2'], false);
+            if ($subfields && count($subfields) == 2) {
+                if (preg_match('/vd1[678]/i', $subfields[1])) {
+                    array_push($invalid_vd_numbers, $subfields[0]);
+                }
+            }
+        }
+        return implode('; ', $invalid_vd_numbers);
     }
 }
