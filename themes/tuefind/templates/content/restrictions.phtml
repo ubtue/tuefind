@@ -12,8 +12,10 @@
         <li>When sending search results per e-mail, the recipient will not get an e-mail. </li>
         <li>Various forms (e.g. feedback form, acquisition recommendation, reporting an unlisted publication, Digitization on Demand) are not working. For messages of this kind, please write us an e-mail.</li>
         <li>You can create alerts for new publications, but at the moment you will not get any e-mail related to these alerts.</li>
-        <li>Claiming rights to a person’s dataset (“This is me!”) does not work at present.</li>
-        <li>At the moment, it is not possible to upload files (full texts) via our Self Archiving Service.</li>
+        <?php if (in_array($this->tuefind()->getTueFindSubsystem(), ['ixtheo', 'relbib'])): ?>
+          <li>Claiming rights to a person’s dataset (“This is me!”) does not work at present.</li>
+          <li>At the moment, it is not possible to upload files (full texts) via our Self Archiving Service.</li>
+        <?php endif; ?>
     </ul>
 
     If you have any questions, please do not hesitate to contact us via e-mail (<a href="<?=$this->url('content-page', ['page' => 'ContactPersons'])?>">Contact information</a>).
