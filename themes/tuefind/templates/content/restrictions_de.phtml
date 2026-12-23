@@ -12,8 +12,10 @@
         <li>Beim Versand von Suchergebnissen per E-Mail kommt keine E-Mail bei den Empfänger*innen an.</li>
         <li>Verschiedene Formulare (u.a. Feedback, Anschaffungsvorschlag, Publikationsmeldungen, Digitalisierung on Demand) funktionieren nicht. Für entsprechende Mitteilungen schreiben Sie uns gerne eine E-Mail.</li>
         <li>Alerting für Neuerscheinungen kann zwar eingerichtet werden; Sie erhalten aber derzeit keine Alerting-Mails.</li>
-        <li>Das Beantragen von Zugriffsrechten auf einen Personen-Datensatz („Das bin ich!) funktioniert nicht.</li>
-        <li>Der Upload von Dateien (Volltexten) im Self-Archiving Service ist derzeit nicht möglich.</li>
+        <?php if (in_array($this->tuefind()->getTueFindSubsystem(), ['ixtheo', 'relbib'])): ?>
+          <li>Das Beantragen von Zugriffsrechten auf einen Personen-Datensatz („Das bin ich!) funktioniert nicht.</li>
+          <li>Der Upload von Dateien (Volltexten) im Self-Archiving Service ist derzeit nicht möglich.</li>
+        <?php endif; ?>
     </ul>
 
     Bei Fragen wenden Sie sich jederzeit gerne per E-Mail an uns (<a href="<?=$this->url('content-page', ['page' => 'ContactPersons'])?>">Kontakt</a>).
